@@ -1,0 +1,49 @@
+# version: "3.9"
+
+# services:
+#   backend:
+#     build: ./backend
+#     ports:
+#       - "5000:5000"
+
+#   frontend:
+#     build: ./frontend
+#     ports:
+#       - "5173:5173"
+#     depends_on:
+#       - backend
+version: "3.9"
+
+services:
+
+  # ================= DATABASE =================
+  mongo:
+    image: mongo:6               # official MongoDB image
+    container_name: mongo
+    volumes:
+      - mongo_data:/data/db      # data persist rahe
+    ports:
+      - "27017:27017"
+
+  # ================= BACKEND =================
+  backend:
+    build: ./backend             # backend/Dockerfile use hoga
+    container_name: backend
+    env_file:
+      - ./backend/.env           # env variables load
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongo                    # mongo pehle start hoga
+
+  # ================= FRONTEND =================
+  frontend:
+    build: ./frontend            # frontend/Dockerfile use hoga
+    container_name: frontend
+    ports:
+      - "80:80"                  # browser → nginx
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
